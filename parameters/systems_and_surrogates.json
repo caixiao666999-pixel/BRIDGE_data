@@ -1,0 +1,796 @@
+{
+  "schema_version": 1,
+  "release_date": "2026-11-30",
+  "scope": "BRIDGE paper Sections III and V-A through V-C. The HRP38 network and reservoir assets also apply to the aligned 2022 static and rolling studies.",
+  "network_schema": {
+    "bus_indices": "Zero-based",
+    "voltage_model": "Lossless DC power flow",
+    "line_x": "Reactance per unit on base_mva",
+    "line_limit_mw": "MW",
+    "thermal_unit_capacity_mw": "Capacity of one unit in each group",
+    "minimum_onoff_h": "Hours in the cyclic 24-hour UC",
+    "variable_cost": "10^4 CNY/MWh",
+    "start_cost_per_unit": "10^4 CNY per start of one thermal unit",
+    "emission_rate": "t CO2/MWh",
+    "voll": "10^4 CNY/MWh",
+    "carbon_relief_penalty": "10^4 CNY/t CO2"
+  },
+  "systems": {
+    "garver6": {
+      "parameter_file": "systems/garver6_network.json",
+      "source": {
+        "source_id": "experiments/2026-10-17-garver6-i25-h70/data/prepared_v0.4/model.json",
+        "sha256": "e3e7a526272344935e383330e2b694e5679ad2c11f973ac1f01a558bf49dfaeb"
+      },
+      "embedded_model_data_sha256": "c1a9045ce7d0aedf66f3350f5ab7edbb2a8908de9726c92c4774162ca4a8843f",
+      "buses": 6,
+      "branches_or_equivalent_corridors": 15,
+      "thermal_unit_groups": 8,
+      "thermal_units": 8,
+      "hydro_plants": 1,
+      "capacity_mw": {
+        "thermal": 920.0,
+        "hydro": 600.0,
+        "wind": 240.0,
+        "solar": 360.0
+      },
+      "value_of_lost_load_cny_per_mwh": 500000.0,
+      "penalty_for_day_budget_excess_cny_per_t_co2": 8000.0,
+      "physical_circuits": 66,
+      "calendar_year": 2022,
+      "days": 365,
+      "hourly_interval_h": 1.0,
+      "annual_case_id": "garver6_i25_h70_v1",
+      "annual_information": "All planners use the full year's realized load, wind, solar and inflow profiles.",
+      "reference_peak_load_mw": 920,
+      "reservoir": {
+        "minimum_mwh": 0.0,
+        "maximum_mwh": 360000.0,
+        "initial_mwh": 180000.0,
+        "target_mwh": 180000.0,
+        "terminal_shortfall_charge_cny_per_mwh": 16000.0,
+        "reference_inflow_multiplier": 0.007569000472336183,
+        "inflow_multiplier_relative_to_parent_case": 0.5,
+        "reference_annual_inflow_fraction_of_load_energy": 0.25
+      },
+      "hydropower": {
+        "absolute_daily_nominal_capacity_mwh": 14400.0,
+        "annual_action_fraction_of_U_d": [
+          0,
+          0.7
+        ],
+        "U_d": "Sum over the 24 hourly min(600 MW, hourly system load) values times 1 h."
+      },
+      "carbon": {
+        "uncapped_joint_milp_reference_emissions_t_co2": 1665707.9213631456,
+        "annual_cap_fraction_of_uncapped_emissions": 0.9,
+        "annual_cap_t_co2": 1499137.129226831,
+        "daily_budget_upper_t_co2": 16032.0
+      },
+      "sources": [
+        {
+          "source_id": "experiments/2026-10-17-garver6-i25-h70/data/prepared_v0.4/metadata.json",
+          "sha256": "2cc76a3e9bc7c715af35a47e76870ac86d0a71faf439074b7741d52ae07f2df4"
+        },
+        {
+          "source_id": "experiments/2026-10-17-garver6-i25-h70/data/prepared_v0.4/parameters_snapshot.json",
+          "sha256": "175d72a5f2a52af90a7f02a29293c2b73381d4ed5b3c4f28c05ec3377d7c762c"
+        },
+        {
+          "source_id": "experiments/2026-10-17-garver6-i25-h70/results/carbon_reference.json",
+          "sha256": "e0f58745ad81a204bc30f37ec8c78d7c9f940049e95be73d5f9b22eea0fe8ab9"
+        },
+        {
+          "source_id": "experiments/2026-10-17-garver6-i25-h70/results/physical/R90/input_snapshot.json",
+          "sha256": "b6f55fda6aea45e35bf6d4920605758dac800e1b15ee478d03f3ad94ee6a6588"
+        },
+        {
+          "source_id": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/garver/results/static_selection/selection.json",
+          "sha256": "2591c33b26a2afec9f36fa3d0f7f032b71ca4c1117c47563f263e166d7876c39"
+        },
+        {
+          "source_id": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/garver/results/static/A/summary.json",
+          "sha256": "6662634033bac38b9bc73695879e0af153b419877a25523afe8ab77f860bbd7d"
+        }
+      ],
+      "annual_solver_protocol_file": "case_study_protocols.json"
+    },
+    "hrp38": {
+      "parameter_file": "systems/hrp38_network.json",
+      "source": {
+        "source_id": "experiments/2026-11-01-hrp38-stoch8-cap600-production/data/2022/prepared/model.json",
+        "sha256": "41524b51edda9e416d7deb8629c5d04c0e650b0772539b7653fd5640320f7deb"
+      },
+      "embedded_model_data_sha256": "c062965ea12087dfeb45015503c2bd1e21c56b3d07e433c28f02a6ebbeabe76d",
+      "buses": 38,
+      "branches_or_equivalent_corridors": 66,
+      "thermal_unit_groups": 73,
+      "thermal_units": 420,
+      "hydro_plants": 12,
+      "capacity_mw": {
+        "thermal": 335400.0,
+        "hydro": 67000.0,
+        "wind": 110400.0,
+        "solar": 183900.0
+      },
+      "value_of_lost_load_cny_per_mwh": 500000.0,
+      "penalty_for_day_budget_excess_cny_per_t_co2": 8000.0,
+      "calendar_year": 2022,
+      "days": 365,
+      "hourly_interval_h": 1.0,
+      "reservoir": {
+        "minimum_mwh": 0.0,
+        "maximum_mwh": 69195171.6,
+        "initial_mwh": 34597585.8,
+        "target_mwh": 34597585.8,
+        "terminal_shortfall_charge_cny_per_mwh": 16000.0,
+        "direct_spillage_charge_cny_per_mwh": 0.0
+      },
+      "hydropower": {
+        "daily_nominal_capacity_mwh": 1608000.0,
+        "annual_action_fraction_of_nominal_daily_capacity": [
+          0.1,
+          0.5
+        ]
+      },
+      "carbon": {
+        "reference_annual_cap_t_co2": 600000000.0,
+        "daily_budget_upper_t_co2": 5469340.548126968
+      },
+      "system_reference_doi": "10.1109/TPWRS.2019.2938618",
+      "network_provenance": "Training, static planning and aligned rolling use identical numerical fields. The training network file uses a different JSON serialization.",
+      "sources": [
+        {
+          "source_id": "experiments/2026-10-28-hrp38-cap600-c8h-four-method-uc/data/prepared/metadata.json",
+          "sha256": "e418e62d918b7a887a5308830d9748c52397812a0b96357336bad2b2a6448fbe"
+        },
+        {
+          "source_id": "experiments/2026-10-28-hrp38-cap600-c8h-four-method-uc/data/prepared/model.json",
+          "sha256": "41524b51edda9e416d7deb8629c5d04c0e650b0772539b7653fd5640320f7deb"
+        },
+        {
+          "source_id": "experiments/2026-10-12-adaptive-water-carbon-training/data/model.json",
+          "sha256": "fb2f1b726ce014fcc4db359c046d857c169d2b241b78e23bb2e7f00fafd23160"
+        },
+        {
+          "source_id": "experiments/2026-11-29-hrp38-2022-aligned-rolling/code/aligned_runtime.py",
+          "sha256": "e91c61c96549f0e6b639a7d5c95d7159722460514b5f9ef7bc14d53ec3c3ec47"
+        }
+      ]
+    }
+  },
+  "surrogates": {
+    "manuscript_configuration_source": {
+      "source_id": "experiments/2026-10-18-dynamic-carbon-paper/results/manuscript_20261120_tste_figures/qa/section_iii_training_sources_20261120.json",
+      "sha256": "605539b98284c9102ded2340a5a70baa31718703d777a33bb1a419f04167bd82"
+    },
+    "inputs_by_inclusive_index_zero_based": [
+      {
+        "name": "hourly system load",
+        "indices": [
+          0,
+          23
+        ],
+        "unit": "MW"
+      },
+      {
+        "name": "hourly wind capacity factor",
+        "indices": [
+          24,
+          47
+        ],
+        "unit": "fraction"
+      },
+      {
+        "name": "hourly solar capacity factor",
+        "indices": [
+          48,
+          71
+        ],
+        "unit": "fraction"
+      },
+      {
+        "name": "daily hydropower allocation",
+        "indices": [
+          72,
+          72
+        ],
+        "unit": "MWh"
+      },
+      {
+        "name": "daily carbon budget",
+        "indices": [
+          73,
+          73
+        ],
+        "unit": "t CO2"
+      }
+    ],
+    "outputs_in_order": [
+      {
+        "name": "daily UC operating cost excluding carbon-relief penalty",
+        "unit": "10^4 CNY/day"
+      },
+      {
+        "name": "daily UC emissions",
+        "unit": "t CO2/day"
+      }
+    ],
+    "structured_architecture": {
+      "context_dimension": 73,
+      "layer_sizes_before_curve_head": [
+        73,
+        256,
+        256,
+        256,
+        256
+      ],
+      "silu_and_dropout_after_first_n_affine_layers": 3,
+      "dropout_probability": 0.05,
+      "curve_head_dimension": 18,
+      "curve_head_order": [
+        "shared boundary center",
+        "shared raw boundary width",
+        "loose plateau cost",
+        "raw cost span",
+        "tight plateau emissions",
+        "raw emissions span",
+        "six raw cost increments",
+        "six raw emissions increments"
+      ],
+      "bernstein_degree": 6,
+      "normalized_budget_coordinate": "Shared, clamped to [0,1]",
+      "softplus_boundary_width_additive_floor_normalized": 0.1,
+      "softplus_output_span_additive_floor_normalized": 0.0001,
+      "softplus_bernstein_increment_additive_floor": 1e-06,
+      "source": {
+        "source_id": "archive/water-carbon-pipeline/network.py",
+        "sha256": "b6837aca892dc9642eabeb088dcde35e31e3a83de03e4cdfe8dd31a33f57b256"
+      }
+    },
+    "fcnn_architecture": {
+      "paper_system": "HRP38",
+      "affine_layer_sizes": [
+        74,
+        256,
+        256,
+        256,
+        256,
+        2
+      ],
+      "silu_and_dropout_after_first_n_affine_layers": 3,
+      "dropout_probability": 0.05,
+      "source": {
+        "source_id": "experiments/2026-10-17-crosscase-architecture-ablation/code/models.py",
+        "sha256": "b8485109b8c9738fa51dbf9f1ca6df338ce756e96e1d9005a527a21cda12f7c1"
+      }
+    },
+    "normalization": {
+      "file": "systems/surrogate_normalization.json",
+      "sha256": "94a23a3cca6bdd771472d8e34444956e943b81cb07f2d67430aa0406aa3bbfc4",
+      "wind_and_solar_capacity_factor_mean_and_std": [
+        0.5,
+        0.5
+      ],
+      "remaining_inputs_and_outputs": "Empirical TRAIN-only means and population standard deviations. Replace exact zero standard deviations with one."
+    },
+    "label_generation": {
+      "model": "Twenty-four-hour network-constrained UC under fixed daily hydropower and carbon budget, with penalized carbon relief.",
+      "partition_rule": "All points from a historical date stay in one split. All target-year 2022 dates were held out of fitting and checkpoint selection.",
+      "stratified_date_selection": {
+        "seasons": [
+          "DJF",
+          "MAM",
+          "JJA",
+          "SON"
+        ],
+        "daily_net_load_tertiles_per_season": 3,
+        "days_per_split": [
+          68,
+          14,
+          14
+        ],
+        "random_seed": 42
+      },
+      "budget_region_classification_order": [
+        "S",
+        "A",
+        "L"
+      ],
+      "budget_region_codes": {
+        "S": "Carbon relief strictly greater than tolerance",
+        "A": "Emission within tolerance of budget after S test",
+        "L": "Emission below budget by more than tolerance after S and A tests"
+      },
+      "budget_region_tolerance": "max(case_absolute_tolerance_t_co2, case_relative_tolerance * max(emission_t,budget_t,1))",
+      "sampling_uc_solver": {
+        "optimizer": "Gurobi",
+        "time_limit_s": 20,
+        "mip_gap_target_fraction": 0.001,
+        "accepted_mip_gap_max_fraction": 0.005,
+        "threads_per_solver": 1,
+        "gurobi_seed": 42,
+        "independent_maximum_activity_residual": 0.0001,
+        "parallel_workers": 4
+      },
+      "systems": {
+        "garver6": {
+          "total_valid_labels": 25825,
+          "split": {
+            "train": {
+              "stored_code": "TRAIN",
+              "allowed_year_range_inclusive": [
+                1980,
+                2011
+              ],
+              "observed_year_range_inclusive": [
+                1981,
+                2010
+              ],
+              "dates": 68,
+              "valid_labels": 20118
+            },
+            "validation": {
+              "stored_code": "TUNE",
+              "allowed_year_range_inclusive": [
+                2012,
+                2016
+              ],
+              "observed_year_range_inclusive": [
+                2012,
+                2016
+              ],
+              "dates": 14,
+              "valid_labels": 2827
+            },
+            "test": {
+              "stored_code": "TEST",
+              "allowed_year_range_inclusive": [
+                2017,
+                2021
+              ],
+              "observed_year_range_inclusive": [
+                2017,
+                2021
+              ],
+              "dates": 14,
+              "valid_labels": 2880
+            }
+          },
+          "hydropower_grid_fractions": [
+            0.0,
+            0.05,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            0.95,
+            1.0
+          ],
+          "hydropower_fraction_denominator": "sum of min(600 MW, hourly system load) over 24 one-hour intervals, verified on all stored rows",
+          "label_counts_by_budget_region": {
+            "A": 11911,
+            "L": 8300,
+            "S": 5614
+          },
+          "sources": [
+            {
+              "source_id": "experiments/2026-10-17-garver6-i25-h70/data/training_dataset.npz",
+              "sha256": "3b60b7152d4c4444e960b9ed6bb7e7b219f86af3bf33b2edf99b4fb8d2e4b1a9"
+            },
+            {
+              "source_id": "experiments/2026-10-17-garver6-i25-h70/data/training_dataset_meta.json",
+              "sha256": "ba7eeb1c9a61921b7a40bf73a3429bc2c41ac983bf4e1db069f90be98deae9a7"
+            },
+            {
+              "source_id": "experiments/2026-10-16-garver6-unified/plan.md",
+              "sha256": "cad39fdc51f62d5fa707c36bbed76c14cc4afba764562651b4509e819b580aec"
+            },
+            {
+              "source_id": "archive/water-carbon-pipeline/sampling.py",
+              "sha256": "aad0c9d49e2849aaa0791da9ea72fb56408633f39d4ded76b835d308a1c9e881"
+            }
+          ],
+          "label_counts_by_point_type": {
+            "anchor": 1248,
+            "beta": 23329,
+            "zero": 1248
+          },
+          "registered_unique_attempts": 25848,
+          "failed_attempts_excluded": 23,
+          "valid_labels_inside_annual_hydropower_action_domain": 20776,
+          "budget_sampling": {
+            "relative_budget_definition": "Beta times the anchor emissions for the same date and hydro level",
+            "train_initial_beta": [
+              0.4,
+              0.6,
+              0.8,
+              1.0,
+              1.2
+            ],
+            "validation_and_test_beta": [
+              0.4,
+              0.45,
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95,
+              1.0,
+              1.05,
+              1.1,
+              1.15,
+              1.2
+            ],
+            "adaptive_beta_tick": 0.025,
+            "maximum_training_refinement_rounds": 3,
+            "first_training_refinement_bisects_all_available_intervals": true,
+            "subsequent_refinement_triggers": [
+              "change in region code",
+              "adjacent active point",
+              "anchor-scaled endpoint change",
+              "anchor-scaled midpoint interpolation residual"
+            ],
+            "cost_change_and_residual_threshold_fraction_of_anchor": 0.01,
+            "emissions_change_and_residual_threshold_fraction_of_anchor": 0.005,
+            "relative_region_tolerance": 0.0005,
+            "anchor_daily_budget_t_co2": 16032.0,
+            "include_zero_budget_point": true,
+            "training_labels_include_valid_anchor_points": true,
+            "anchor_emissions_threshold_for_near_zero_branch_t_co2": 0.001,
+            "absolute_region_tolerance_t_co2": 0.01
+          }
+        },
+        "hrp38": {
+          "total_valid_labels": 26789,
+          "split": {
+            "train": {
+              "stored_code": "TRAIN",
+              "allowed_year_range_inclusive": [
+                1980,
+                2011
+              ],
+              "observed_year_range_inclusive": [
+                1980,
+                2011
+              ],
+              "dates": 68,
+              "valid_labels": 19687
+            },
+            "validation": {
+              "stored_code": "TUNE",
+              "allowed_year_range_inclusive": [
+                2012,
+                2016
+              ],
+              "observed_year_range_inclusive": [
+                2012,
+                2016
+              ],
+              "dates": 14,
+              "valid_labels": 3554
+            },
+            "test": {
+              "stored_code": "TEST",
+              "allowed_year_range_inclusive": [
+                2017,
+                2021
+              ],
+              "observed_year_range_inclusive": [
+                2017,
+                2021
+              ],
+              "dates": 14,
+              "valid_labels": 3548
+            }
+          },
+          "hydropower_grid_fractions": [
+            0.0,
+            0.05,
+            0.1,
+            0.125,
+            0.15,
+            0.175,
+            0.2,
+            0.225,
+            0.25,
+            0.275,
+            0.3,
+            0.35,
+            0.4,
+            0.45,
+            0.5
+          ],
+          "hydropower_fraction_denominator": "installed hydropower capacity times 24 h",
+          "label_counts_by_budget_region": {
+            "A": 10515,
+            "L": 5784,
+            "S": 10490
+          },
+          "sources": [
+            {
+              "source_id": "experiments/2026-10-12-adaptive-water-carbon-training/results/valid_samples_continuation_v1/results/quality/dataset.npz",
+              "sha256": "72ee9be2746a5e2cbe0d22470954f46d1f05be5f7ddb47356949e05af64c2843"
+            },
+            {
+              "source_id": "experiments/2026-10-12-adaptive-water-carbon-training/results/valid_samples_continuation_v1/results/quality/summary.json",
+              "sha256": "2cca074ee3477c4c3d33b20b8167c66556a979cd3861f03e5d7c8ce2bd1c9e61"
+            },
+            {
+              "source_id": "experiments/2026-10-12-adaptive-water-carbon-training/data/config.json",
+              "sha256": "5aab338f924497f354bf59a63c4f220d185bf7bc01248e7b33c00d0c8ff988df"
+            },
+            {
+              "source_id": "experiments/2026-10-12-adaptive-water-carbon-training/plan.md",
+              "sha256": "b338be065cfb8963b3b9a9e59c905f0c614cb8ee4592a29351250068fa060bcd"
+            },
+            {
+              "source_id": "archive/hrp38-reproducible-pipeline/sampling.py",
+              "sha256": "b30e4e6b4e2b2cde360936138761ac30e434cefe93b5013e49f0b3e669350ec9"
+            },
+            {
+              "source_id": "archive/hrp38-reproducible-pipeline/uc_sampling.py",
+              "sha256": "7972505a036283fc947bd82b110d3324f8d02a2ec61e5b619c43b6f8ff78f7dc"
+            }
+          ],
+          "failed_nonanchor_samples_excluded": 68,
+          "budget_sampling": {
+            "relative_budget_definition": "Beta times the anchor emissions for the same date and hydro level",
+            "train_initial_beta": [
+              0.4,
+              0.6,
+              0.8,
+              1.0,
+              1.2
+            ],
+            "validation_and_test_beta": [
+              0.4,
+              0.45,
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95,
+              1.0,
+              1.05,
+              1.1,
+              1.15,
+              1.2
+            ],
+            "adaptive_beta_tick": 0.025,
+            "maximum_training_refinement_rounds": 3,
+            "first_training_refinement_bisects_all_available_intervals": true,
+            "subsequent_refinement_triggers": [
+              "change in region code",
+              "adjacent active point",
+              "anchor-scaled endpoint change",
+              "anchor-scaled midpoint interpolation residual"
+            ],
+            "cost_change_and_residual_threshold_fraction_of_anchor": 0.01,
+            "emissions_change_and_residual_threshold_fraction_of_anchor": 0.005,
+            "relative_region_tolerance": 0.0005,
+            "anchor_daily_budget_t_co2": 5469340.548126968,
+            "include_zero_budget_point": false,
+            "training_labels_include_valid_anchor_points": false,
+            "minimum_valid_anchor_emissions_strictly_above_t_co2": 1.0,
+            "absolute_region_tolerance_t_co2": 10.0
+          }
+        }
+      }
+    },
+    "training": {
+      "optimizer": "AdamW",
+      "learning_rate": 0.001,
+      "weight_decay": 1e-05,
+      "batch_size": 128,
+      "gradient_norm_clip": 10.0,
+      "max_epochs": 1500,
+      "early_stopping_patience_epochs": 150,
+      "cpu_threads_per_fit": 4,
+      "training_and_validation_group_axes": [
+        "calendar date",
+        "hydropower grid level",
+        "realized daily budget region"
+      ],
+      "sample_weight": "N / (G * group_size), using each split's total sample count N and number G of nonempty groups",
+      "loss": "Mean over split samples of weighted summed squared errors of the two standardized targets.",
+      "cost_and_emissions_squared_error_coefficients": [
+        1.0,
+        1.0
+      ],
+      "boundary_loss_coefficient": 0.0,
+      "hydropower_prior_coefficients": [
+        0.0,
+        0.0
+      ],
+      "epoch_selection": "Minimum validation group-balanced loss",
+      "hrp38_structured_seed_candidates": [
+        42,
+        43,
+        44
+      ],
+      "garver_final_model_selection": "Validation-only selection of A_none using the maximum fixed-tolerance ratio of date-equal MAE and point P95 over the operating and low-water domains.",
+      "source": {
+        "source_id": "archive/water-carbon-pipeline/training.py",
+        "sha256": "7cd2a3e31214832a5c86ff3dd2c74af894d0858d757f5d4f578eaadb201e55ed"
+      }
+    },
+    "frozen_checkpoints": {
+      "garver6_structured_annual": {
+        "source_id": "experiments/2026-10-17-garver6-i25-h70/results/training/A_none/checkpoint.pt",
+        "sha256": "e13920584edb652e151c38270220566c9f6e47ca254942e707b68f92648d19d3",
+        "normalization_key": "garver6",
+        "training_summary_source": {
+          "source_id": "experiments/2026-10-17-garver6-i25-h70/results/training/A_none/summary.json",
+          "sha256": "7805579a25c63539a7e827dfa3422b0bb84ef554dc7aee434f5f06106a544b48"
+        },
+        "training_dataset_sha256": "3b60b7152d4c4444e960b9ed6bb7e7b219f86af3bf33b2edf99b4fb8d2e4b1a9",
+        "seed": 42,
+        "selected_epoch": 51,
+        "completed_epochs": 201,
+        "training_wall_time_s": 355.14100000006147,
+        "trainable_scalars": 220946,
+        "used_in": [
+          "Garver annual BRIDGE planning"
+        ],
+        "annual_planning_checkpoint_binding": {
+          "source_id": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/garver/results/static_selection/selection.json",
+          "sha256": "2591c33b26a2afec9f36fa3d0f7f032b71ca4c1117c47563f263e166d7876c39"
+        }
+      },
+      "hrp38_structured_test": {
+        "source_id": "experiments/2026-10-15-hydro-soft-penalty-ablation/results/arms/A_none/training/seed_42/checkpoint.pt",
+        "sha256": "35c710c8b0597886f652cab88f44af8eccae7aaf93cd0850f1ceaf5025b7444c",
+        "normalization_key": "hrp38",
+        "training_summary_source": {
+          "source_id": "experiments/2026-10-15-hydro-soft-penalty-ablation/results/arms/A_none/training/seed_42/summary.json",
+          "sha256": "c129033c602edf156004892d1a67d32b06d0dd467e2797103cae1bb371a94dfa"
+        },
+        "training_dataset_sha256": "72ee9be2746a5e2cbe0d22470954f46d1f05be5f7ddb47356949e05af64c2843",
+        "seed": 42,
+        "selected_epoch": 20,
+        "completed_epochs": 170,
+        "training_wall_time_s": 238.43891969998367,
+        "trainable_scalars": 220946,
+        "used_in": [
+          "HRP38 held-out surrogate accuracy"
+        ]
+      },
+      "hrp38_structured_annual": {
+        "source_id": "experiments/2026-10-13-s1-normalization-retraining/results/training/seed_42/checkpoint.pt",
+        "sha256": "40b24d777886fbaa22098e2c6c81a2b81f85051df8d8b9d733f51c0343168059",
+        "normalization_key": "hrp38",
+        "training_summary_source": {
+          "source_id": "experiments/2026-10-13-s1-normalization-retraining/results/training/seed_42/summary.json",
+          "sha256": "5a79bbda96f1d5772ea1ff3a6184511bf731c84f66bcc46ace6077c3b8153b09"
+        },
+        "training_dataset_sha256": "72ee9be2746a5e2cbe0d22470954f46d1f05be5f7ddb47356949e05af64c2843",
+        "seed": 42,
+        "selected_epoch": 20,
+        "completed_epochs": 170,
+        "training_wall_time_s": 379.8084830001462,
+        "trainable_scalars": 220946,
+        "used_in": [
+          "HRP38 static BRIDGE planning",
+          "HRP38 rolling BRIDGE planning"
+        ],
+        "rolling_checkpoint_binding": {
+          "source_id": "experiments/2026-11-16-bridge-tste-supplemental-cases/code/rolling/native_inputs.py",
+          "sha256": "f322149337169b04e65c6b74e46c52bd0333001ef047742133aeeb9eeab9c20c"
+        }
+      },
+      "hrp38_fcnn": {
+        "source_id": "experiments/2026-10-17-crosscase-architecture-ablation/results/hrp38/plain_mlp/checkpoint.pt",
+        "sha256": "a898c715bdfb46af69b9e9768c2f04822c3b89fc9f966e566df0b9b127a6dbb5",
+        "normalization_key": "hrp38",
+        "training_summary_source": {
+          "source_id": "experiments/2026-10-17-crosscase-architecture-ablation/results/hrp38/plain_mlp/summary.json",
+          "sha256": "83034db66c9a64c196d5f5bdf919059da4aafe4bfbb0b255d7687bd75255748d"
+        },
+        "training_dataset_sha256": "72ee9be2746a5e2cbe0d22470954f46d1f05be5f7ddb47356949e05af64c2843",
+        "seed": 42,
+        "selected_epoch": 5,
+        "completed_epochs": 155,
+        "training_wall_time_s": 137.6720000000205,
+        "trainable_scalars": 217090,
+        "used_in": [
+          "HRP38 held-out surrogate accuracy",
+          "HRP38 600 Mt static FCNN ablation"
+        ],
+        "static_planning_checkpoint_binding": {
+          "source_id": "experiments/2026-11-16-bridge-tste-supplemental-cases/results/static/S4/planning/contract.json",
+          "sha256": "c9303c9d079763bcc045517161d374b3e2b320e961e2d417a2c03d23f07abc22"
+        }
+      }
+    },
+    "hrp38_structured_test_and_annual_exact_match": {
+      "trainable_tensors": 10,
+      "compared_scaling_vectors": [
+        "input_mean",
+        "input_std",
+        "target_mean",
+        "target_std"
+      ]
+    },
+    "section_iii_daily_uc_surface_grid": {
+      "system": "HRP38",
+      "calendar_year": 2022,
+      "day_of_year_1_based": 21,
+      "uc_solves": 250,
+      "hydropower_grid_mwh_per_day": [
+        321600.0,
+        410933.3333333333,
+        500266.6666666667,
+        589600.0,
+        678933.3333333334,
+        768266.6666666667,
+        857600.0,
+        946933.3333333331,
+        1036266.6666666665,
+        1125600.0
+      ],
+      "carbon_budget_grid_t_co2_per_day": [
+        0.0,
+        167051.00062359634,
+        334102.0012471927,
+        501153.001870789,
+        668204.0024943853,
+        811390.574457468,
+        954577.1464205505,
+        1033220.1682965092,
+        1111863.1901724678,
+        1190506.2120484267,
+        1269149.2339243856,
+        1347792.2558003443,
+        1426435.277676303,
+        1505078.2995522618,
+        1583721.3214282205,
+        1662364.3433041791,
+        1741007.365180138,
+        1819650.387056097,
+        1898293.4089320556,
+        1921886.3154948433,
+        1945479.2220576308,
+        2016257.9417459937,
+        2087036.6614343566,
+        2343518.330717178,
+        2600000.0
+      ],
+      "illustrated_slice_indices_zero_based": [
+        2,
+        5,
+        7
+      ],
+      "sources": [
+        {
+          "source_id": "experiments/2026-10-18-dynamic-carbon-paper/results/figure_release_20261031_v1/inputs/uc_response/uc_surface.npz",
+          "sha256": "da8b453ecb258590519a7f0ce581e93aec4f32718f1986d11a6c38da0de71455"
+        },
+        {
+          "source_id": "experiments/2026-10-18-dynamic-carbon-paper/results/fig3_20261125_response_horizontal_gradient/qa/final/mech_sources.json",
+          "sha256": "f73c996166c1fe77d4711e8a794c1e75f899bdb74a95a8e47761d771df2a970b"
+        }
+      ]
+    }
+  },
+  "provenance_notes": [
+    "Source identifiers refer to dated frozen evidence in the research project. The network JSONs retain the physical model source bytes.",
+    "Full numerical replay also requires the chronological operating profiles, software pipeline and trained checkpoints. This release provides network parameters, inference scaling coefficients and model checkpoint identifiers.",
+    "The Garver held-out dates had been previously used for diagnostic assessment. The 2022 annual assessment year is outside the fitted splits."
+  ]
+}

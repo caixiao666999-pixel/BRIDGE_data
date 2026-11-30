@@ -1,0 +1,624 @@
+{
+  "schema_version": "1.0.0",
+  "title": "BRIDGE case-study protocols",
+  "scope": "The 2022 manuscript case studies. Source identifiers resolve to the source index. Paths identify archived evidence, whose raw contents are outside this parameter release.",
+  "solver_options_file": "protocols/solver_options.json",
+  "typical_days": {
+    "method_representative_days_per_month": {
+      "TD12": 1,
+      "TD24": 2,
+      "TD48": 4
+    },
+    "method": "Deterministic within-month partitioning around medoids (PAM) using Euclidean distance.",
+    "feature_block_dimensions": {
+      "hourly_load": 24,
+      "hourly_wind_cf": 24,
+      "hourly_solar_cf": 24,
+      "daily_inflow": 1
+    },
+    "feature_scaling": "Annual column z-scores, with unit scale for constant columns, followed by division by the square root of each block dimension.",
+    "feature_block_weights": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "recorded_seed": 42,
+    "randomness_used": false,
+    "pam_improvement_tolerance": 1e-12,
+    "weight": "Number of calendar days assigned to each actual medoid.",
+    "planning": "Cluster-weighted 24-hour UC blocks with a daily chronological reservoir balance.",
+    "replay": "Hydropower energy and carbon allowances come from the assigned medoid. Actual profiles are used in 365 daily UC problems.",
+    "sources": [
+      "typical_days_pam_code",
+      "garver_td48_mapping",
+      "hrp38_td48_600_mapping",
+      "hrp38_td48_550_650_solver_code"
+    ]
+  },
+  "garver": {
+    "calendar_year": 2022,
+    "days": 365,
+    "hours_per_day": 24,
+    "reservoir_mwh": {
+      "minimum": 0.0,
+      "maximum": 360000.0,
+      "initial": 180000.0,
+      "terminal_target": 180000.0
+    },
+    "annual_carbon_cap_t": 1499137.129226831,
+    "cap_as_fraction_of_uncapped_reference": 0.9,
+    "uncapped_reference_emissions_t": 1665707.9213631456,
+    "daily_hydropower_nameplate_energy_mwh": 14400.0,
+    "daily_hydropower_bound_fractions": [
+      0,
+      0.7
+    ],
+    "daily_carbon_budget_upper_t": 16032.0,
+    "terminal_water_shortfall_price_cny_per_mwh": 16000,
+    "predicted_daily_carbon_excess_price_cny_per_t": 8000,
+    "joint_milp": {
+      "uc_blocks": 365,
+      "hours_per_block": 24,
+      "configuration": "garver_joint_and_typical_day_milp",
+      "log_receipt": {
+        "submitted_TimeLimit_s": 10647.57148694992,
+        "source": "garver_r90_solver_log"
+      }
+    },
+    "typical_day_milps": {
+      "configured_stage_budget_s": 3600,
+      "configuration": "garver_joint_and_typical_day_milp",
+      "log_receipts": {
+        "TD12": {
+          "submitted_TimeLimit_s": 3448.833761692047,
+          "source": "garver_td12_solver_log"
+        },
+        "TD24": {
+          "submitted_TimeLimit_s": 3449.3589999999385,
+          "source": "garver_td24_solver_log"
+        },
+        "TD48": {
+          "submitted_TimeLimit_s": 3448.4562707634177,
+          "source": "garver_td48_solver_log"
+        }
+      },
+      "hydropower_upper_bound": "0.7 times the minimum daily hydro absorption limit across all days assigned to the medoid.",
+      "acceptance_max_gap_fraction": 0.005
+    },
+    "bridge_static": {
+      "solver": "IPOPT",
+      "configuration": "static_ipopt",
+      "starts": {
+        "A": {
+          "initialization": "rule-based initial allocation",
+          "max_wall_time_s": 3577.6400000001304,
+          "source": "garver_a_ipopt_run"
+        },
+        "B": {
+          "initialization": "same water template with the 90% carbon-response initialization",
+          "max_wall_time_s": 3573.904458082048,
+          "source": "garver_b_ipopt_run"
+        },
+        "C": {
+          "initialization": "net-load water template with amplitude 0.3",
+          "max_wall_time_s": 3567.323608160019,
+          "source": "garver_c_ipopt_run"
+        }
+      },
+      "selection_rule": "Select the lowest original planning objective among audited, prediction-eligible plans before actual dispatch, with alphabetical tie-breaking.",
+      "selected_start": "A",
+      "selection_source": "garver_ipopt_selection"
+    },
+    "sources": [
+      "garver_case_contract",
+      "garver_uncapped_reference",
+      "garver_bridge_sparse_planner",
+      "garver_replay_day1_solver_log",
+      "garver_revised_problem",
+      "garver_case_protocol"
+    ],
+    "daily_hydropower_bound_reference": "Sum of min(hourly load, hydro nameplate MW) over the day in MWh.",
+    "scenario_inflow_multiplier": 0.5
+  },
+  "hrp38": {
+    "calendar_year": 2022,
+    "days": 365,
+    "hours_per_day": 24,
+    "reservoir_mwh": {
+      "minimum": 0.0,
+      "maximum": 69195171.6,
+      "initial": 34597585.8,
+      "terminal_target": 34597585.8
+    },
+    "annual_cap_t": {
+      "central": 600000000,
+      "sensitivity": [
+        550000000,
+        650000000
+      ]
+    },
+    "daily_hydropower_nameplate_energy_mwh": 1608000.0,
+    "daily_hydropower_bound_fractions": [
+      0.1,
+      0.5
+    ],
+    "daily_carbon_budget_upper_t": 5469340.548126968,
+    "terminal_water_shortfall_price_cny_per_mwh": 16000,
+    "spill_price_cny_per_mwh": 0,
+    "predicted_daily_carbon_excess_price_cny_per_t": 8000,
+    "daily_uc_carbon_relief_price_cny_per_t": 8000,
+    "annual_evaluation_cost": "J = realized operating cost + 16000 CNY/MWh times max(terminal storage target minus realized terminal storage, 0).",
+    "physical_case_source": "hrp38_2022_physical_metadata",
+    "static_planning": {
+      "structured_surrogate_cap_mt": [
+        550,
+        600,
+        650
+      ],
+      "fcnn_ablation_cap_mt": 600,
+      "scenarios": 1,
+      "profiles": "Known full-year 2022 load, wind, solar and inflow.",
+      "configuration": "static_ipopt",
+      "planning_wall_limit_s": 600,
+      "fcnn_initial_actions": "Paired with the structured run at 600 Mt.",
+      "structured_surrogate_and_fcnn_preflight_seed": 42,
+      "annual_replay": "Fix the selected daily hydro, carbon and spill decisions. Replay chronological actual-profile daily UC and independently reconstruct annual totals from the hourly assignments.",
+      "sources": [
+        "hrp38_static_600_ipopt_run",
+        "hrp38_static_550_preflight",
+        "hrp38_static_650_preflight",
+        "hrp38_static_fcnn_600_preflight",
+        "hrp38_static_600_replay_day1_solver_log",
+        "hrp38_static_600_replay_audit"
+      ]
+    },
+    "typical_day_milps": {
+      "configured_stage_budget_s": 28800,
+      "target_mip_gap_fraction": 0.0001,
+      "configuration": "hrp38_typical_day_milp",
+      "cap_600_mt_log_receipts": {
+        "TD48": {
+          "submitted_TimeLimit_s": 28758.265000000014,
+          "source": "hrp38_td48_600_solver_log"
+        },
+        "TD24": {
+          "submitted_TimeLimit_s": 28762.859999999986,
+          "source": "hrp38_td24_600_solver_log"
+        },
+        "TD12": {
+          "submitted_TimeLimit_s": 28766.0,
+          "source": "hrp38_td12_600_solver_log"
+        }
+      },
+      "sensitivity_cap_mt_planning_receipts": {
+        "550": {
+          "method": "TD48",
+          "submitted_TimeLimit_s": 28778.921999999904,
+          "solver_version": null,
+          "solver_build_status": "Native solver log unavailable for the preserved planning incumbent.",
+          "target_mip_gap_met": false,
+          "source": "hrp38_td48_550_planning_receipt"
+        },
+        "650": {
+          "method": "TD48",
+          "submitted_TimeLimit_s": 28788.312000000034,
+          "solver_version": null,
+          "solver_build_status": "Native solver log unavailable for the preserved planning incumbent.",
+          "target_mip_gap_met": false,
+          "source": "hrp38_td48_650_planning_receipt"
+        }
+      }
+    },
+    "rolling_planning": {
+      "configuration": "rolling_ipopt",
+      "scenario_counts": {
+        "deterministic": 1,
+        "four_scenario": 4
+      },
+      "cap_mt_for_daily_comparison": 600,
+      "cap_mt_for_four_scenario_frequency_study": [
+        550,
+        600,
+        650
+      ],
+      "forecast": {
+        "variables": [
+          "hourly wind capacity factor",
+          "hourly solar capacity factor",
+          "daily inflow"
+        ],
+        "known_profile": "Observed hourly load across the full remaining horizon.",
+        "current_day": "Observed load, wind, solar and inflow.",
+        "formula": "actual + alpha*(1-exp(-lead_days/tau_days))*(reference-actual)",
+        "alpha": 0.25,
+        "tau_days": 30,
+        "historical_reference_years_in_source_order": [
+          2021,
+          2013,
+          1993,
+          1991,
+          2017,
+          2018,
+          2011,
+          2000
+        ],
+        "reference_year_pairs": [
+          [
+            2021,
+            2013
+          ],
+          [
+            1993,
+            1991
+          ],
+          [
+            2000,
+            2017
+          ],
+          [
+            2018,
+            2011
+          ]
+        ],
+        "pair_formation": "Stable sort by full-year inflow and pair adjacent source years. Average the paired date-aligned profiles.",
+        "four_scenario_weights": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "deterministic_input": "Average the four exogenous forecasts before solving.",
+        "sources": [
+          "hrp38_forecast_formula",
+          "hrp38_forecast_history_binding",
+          "hrp38_forecast_year_binding"
+        ]
+      },
+      "replan_schedules": [
+        {
+          "name": "Once",
+          "planned_issues": 1,
+          "calendar_rule": "January 1"
+        },
+        {
+          "name": "Monthly",
+          "planned_issues": 12,
+          "calendar_rule": "First day of each calendar month"
+        },
+        {
+          "name": "Weekly",
+          "planned_issues": 52,
+          "calendar_rule": "Days 1, 8, ..., 358 (seven-day steps)"
+        },
+        {
+          "name": "Daily",
+          "planned_issues": 365,
+          "calendar_rule": "Every calendar day"
+        }
+      ],
+      "issued_action": "At each replanning day issue its shared first-day hydro, carbon and spill decisions. Between issue days use the mean action across the four scenario paths of the latest issued plan.",
+      "state_feedback": "Commit observed end-of-day reservoir storage and cumulative realized carbon. Each scenario's total budgets and predicted emissions are constrained by the remaining annual allowance.",
+      "low_frequency_start": "On each cap, the three low-frequency arms share the independently audited day-one plan and execution of the four-scenario daily arm.",
+      "initialization": {
+        "first_day": "Balanced initialization.",
+        "later_issue": "Shift the previously issued trajectory and use the new audited water and carbon state.",
+        "small_repair": "Keep hydropower fixed, reconstruct minimum physical spill and terminal slack, and contract carbon budgets only as needed.",
+        "maximum_common_budget_contraction_fraction": 0.01,
+        "minimum_roundoff_headroom_t_for_small_repair": 1.0,
+        "primary_distance_restoration_budget_s": 8.0
+      },
+      "time_budgets_s": {
+        "regular_per_replan": 120,
+        "same_input_recovery_first_issue": 2400,
+        "same_input_recovery_later_issue": 960
+      },
+      "adaptive_restart": {
+        "enabled_for": [
+          "deterministic",
+          "four_scenario"
+        ],
+        "maximum_restarts": 1,
+        "min_elapsed_s": 80.0,
+        "lookback_s": 30.0,
+        "max_relative_improvement": 0.0001,
+        "min_time_remaining_s": 30.0,
+        "initial_perturbation_fraction": 0.005,
+        "max_relative_action_change": 0.01,
+        "max_trial_amplitudes": 8,
+        "seed_base": 20261129,
+        "seed_expression": "20261129 + one_based_day_of_year + 1000 * scenario_count",
+        "candidate_selection": "Keep the lowest-objective candidate that passes the same original feasibility and execution checks."
+      },
+      "sources": [
+        "hrp38_aligned_rolling_day1_contract",
+        "hrp38_aligned_k4_day365_contract",
+        "hrp38_aligned_det_day335_contract",
+        "hrp38_rolling_planning_code",
+        "hrp38_rolling_schedule_code",
+        "hrp38_rolling_stagnation_rule",
+        "hrp38_rolling_perturbation_rule",
+        "hrp38_aligned_600_launch",
+        "hrp38_frequency_launch",
+        "hrp38_frequency_annual_comparison",
+        "hrp38_planner_action_audit",
+        "hrp38_issued_action_audit"
+      ],
+      "plan_audit": {
+        "max_normalized_violation": 1e-06,
+        "limits": "Finite daily decisions within the original action bounds and per-scenario remaining-water and carbon balances.",
+        "issued_daily_carbon_budget_t": "Between zero and the lesser of the daily carbon bound and the remaining annual allowance.",
+        "issued_daily_spill_mwh_minimum": 0,
+        "projected_reservoir_bound_tolerance_mwh": 0.0001
+      }
+    },
+    "daily_uc_and_audit": {
+      "configuration": "daily_unit_commitment",
+      "target_mip_gap_fraction": 0.001,
+      "maximum_accepted_mip_gap_fraction": 0.005,
+      "original_limits_s": {
+        "default": 20,
+        "eligible_rolling_gap_recovery": 300
+      },
+      "allowed_uc_extensions": "The affected rolling time-limit cases may retry to the extended limit on the original daily inputs and acceptance criteria. The static FCNN case permitted a second extension up to 1800 s.",
+      "hourly_physical_residual_tolerance": 0.0001,
+      "max_daily_energy_not_served_fraction_exclusive": 0.001,
+      "annual_carbon_tolerance_t": 0.0001,
+      "strict_terminal_shortfall_limit_mwh_inclusive": 1.608,
+      "engineering_terminal_shortfall_limit_fraction_of_target_inclusive": 0.001,
+      "accounting": "Read actual emissions before rounding. The annual operating cost excludes the daily carbon-relief charge. Terminal-water eligibility is checked separately.",
+      "sources": [
+        "hrp38_rolling_day1_solver_log",
+        "hrp38_rolling_actual_uc_code",
+        "hourly_solution_audit_code",
+        "hrp38_rolling_annual_audit_code",
+        "hrp38_aligned_600_audit_report",
+        "hrp38_static_replay_extension_code",
+        "hrp38_frequency_report"
+      ]
+    },
+    "frequency_table_noncompliant_case": {
+      "cap_mt": 550,
+      "schedule": "Once",
+      "audited_hours": 8760,
+      "annual_actual_emission_t": 551767259.4686507,
+      "annual_cap_met": false,
+      "annual_assessment": "The assessment includes the final day using the previously issued allocation.",
+      "sources": [
+        "hrp38_550_once_annual_assessment",
+        "hrp38_550_once_original_last_day_status"
+      ]
+    },
+    "daily_hydropower_bound_reference": "Fixed daily hydro nameplate energy of 1608000 MWh."
+  },
+  "source_index": {
+    "hrp38_static_600_ipopt_run": {
+      "artifact": "experiments/2026-11-26-hrp38-static-sparse-600mt/results/ipopt_600s/run.json",
+      "sha256": "030525a5d32b4b04a725d85abbc3114958dbe3c5ae05c1b337ee4d18bac2c0ad"
+    },
+    "hrp38_static_550_preflight": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/static/hrp38_550/planning/preflight.json",
+      "sha256": "0a26ba69168e517f5f3d530fb30532eccb23ce912f3c3c4468db8a562469d704"
+    },
+    "hrp38_static_650_preflight": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/static/hrp38_650/planning/preflight.json",
+      "sha256": "605a685769e610b4fdaeb45d65e01669fd2fb50c4b32174f4718af1f71288ff3"
+    },
+    "hrp38_static_fcnn_600_preflight": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/static/hrp38_fcnn/planning/preflight.json",
+      "sha256": "85006ad0bb09e1b7490d3046b15c7d723b627717c229dc6c4feb0dd02f940d99"
+    },
+    "hrp38_aligned_rolling_day1_contract": {
+      "artifact": "experiments/2026-11-29-hrp38-2022-aligned-rolling/results/annual/k4_daily/planner/day_001/contract.json",
+      "sha256": "7e0c97421ba503f8f1bfe00063006e24e60494417ad979ef1f7bb6df11818d86"
+    },
+    "hrp38_aligned_k4_day365_contract": {
+      "artifact": "experiments/2026-11-29-hrp38-2022-aligned-rolling/results/annual/k4_daily/planner/day_365/contract.json",
+      "sha256": "6f24a39c7661fd1f1aa68a9aed9ea0ed69d917c8819a3bbefaf1e20cea5f1ac2"
+    },
+    "hrp38_aligned_det_day335_contract": {
+      "artifact": "experiments/2026-11-29-hrp38-2022-aligned-rolling/results/annual/det/planner/day_335/contract.json",
+      "sha256": "83e47c2b2065a4aa3989f4e7b42d7a75b8afd999527255dc0f4b42b277074fb9"
+    },
+    "garver_case_contract": {
+      "artifact": "experiments/2026-10-17-garver6-i25-h70/results/static/A/optimizer/contract.json",
+      "sha256": "2d8646e7b1deb3715aef6e1813936c055edb6bacb2c65b0749f91b315499b44d"
+    },
+    "garver_uncapped_reference": {
+      "artifact": "experiments/2026-10-17-garver6-i25-h70/results/carbon_reference.json",
+      "sha256": "e0f58745ad81a204bc30f37ec8c78d7c9f940049e95be73d5f9b22eea0fe8ab9"
+    },
+    "garver_a_ipopt_run": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/garver/results/static/A/summary.json",
+      "sha256": "6662634033bac38b9bc73695879e0af153b419877a25523afe8ab77f860bbd7d"
+    },
+    "garver_b_ipopt_run": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/garver/results/static/B/summary.json",
+      "sha256": "15869371ff578944db9a16085dcdb5a796383d91bb77c0b5d099b52bfcc8c165"
+    },
+    "garver_c_ipopt_run": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/garver/results/static/C/summary.json",
+      "sha256": "9a8830e409943f3fab732ed8da1094a3de18b5527a8eaafa5ddff58f107244ef"
+    },
+    "garver_r90_solver_log": {
+      "artifact": "experiments/2026-10-17-garver6-i25-h70/results/physical/R90/solver.log",
+      "sha256": "44dcc82fb70f7ecc798e84999f3cda1ea7d142f800709c56b0c4597d77420ab2"
+    },
+    "garver_td12_solver_log": {
+      "artifact": "experiments/2026-10-17-garver6-i25-h70/results/physical/TD12/solver.log",
+      "sha256": "fc4e86bc1551c380bc5c9abbb5d24cb8bad03b2162856b6136eba5bca0ed7c56"
+    },
+    "garver_td24_solver_log": {
+      "artifact": "experiments/2026-10-17-garver6-i25-h70/results/physical/TD24/solver.log",
+      "sha256": "56d1a39828b5a806abd3374dae5ab507bfec2134f66db09cad8b2521d4732739"
+    },
+    "garver_td48_solver_log": {
+      "artifact": "experiments/2026-10-17-garver6-i25-h70/results/physical/TD48/solver.log",
+      "sha256": "97a52e8eb2eb96f967d6077d65a1a38b097eafcde3a98e7a0663c018b15adfe7"
+    },
+    "hrp38_td48_600_solver_log": {
+      "artifact": "experiments/2026-10-28-hrp38-cap600-c8h-four-method-uc/results/cost_curves_600mt_final_C_TD_20261028T125934Z/snapshots/06_gurobi.log",
+      "sha256": "7f3f341905c1c760051d6bfccd1e1d4b0a7e95d132c5d5def520c2ec2f54c4ab"
+    },
+    "hrp38_td24_600_solver_log": {
+      "artifact": "experiments/2026-10-28-hrp38-cap600-c8h-four-method-uc/results/cost_curves_600mt_final_C_TD_20261028T125934Z/snapshots/08_gurobi.log",
+      "sha256": "eff6eae4a3baba6ba731aee02fc0fefc7f03a81e2f4b2eeed5ada41549c29eb6"
+    },
+    "hrp38_td12_600_solver_log": {
+      "artifact": "experiments/2026-10-28-hrp38-cap600-c8h-four-method-uc/results/cost_curves_600mt_final_C_TD_20261028T125934Z/snapshots/10_gurobi.log",
+      "sha256": "dd4228520be3cfa644a4b33a55e410220fd76c9dc5144aaeed8c248357877d43"
+    },
+    "hrp38_td48_550_planning_receipt": {
+      "artifact": "experiments/2026-11-16-bridge-tste-supplemental-cases/results/td/recovery/2022_550_budget_stop_v3/planning/summary.json",
+      "sha256": "d89090b76f9387b2603b6026c4a7a9e14ed927b451780a00cd47a70847d50b99"
+    },
+    "hrp38_td48_650_planning_receipt": {
+      "artifact": "experiments/2026-11-16-bridge-tste-supplemental-cases/results/td/recovery/2022_650_budget_stop_v3/planning/summary.json",
+      "sha256": "1cc5e4031cd8ab32e025b77fae6785a56550b22b2452681fdeda7866cc13d6ef"
+    },
+    "hrp38_2022_physical_metadata": {
+      "artifact": "experiments/2026-10-28-hrp38-cap600-c8h-four-method-uc/data/prepared/metadata.json",
+      "sha256": "e418e62d918b7a887a5308830d9748c52397812a0b96357336bad2b2a6448fbe"
+    },
+    "hrp38_550_once_annual_assessment": {
+      "artifact": "experiments/2026-11-29-hrp38-550-650-frequency/results/recovery/cap550/k4_once_d365_diagnostic/annual_review.json",
+      "sha256": "fbd90af1afdbff220525333281ba771babb86c83b463bd83954b8f9e1282f908"
+    },
+    "hrp38_550_once_original_last_day_status": {
+      "artifact": "experiments/2026-11-29-hrp38-550-650-frequency/results/annual/cap550/k4_once/actual_uc/day_365/error.json",
+      "sha256": "b826114ce0fd14bdfc866014530100a5f9bcc252b8c03b2448e736a38e507576"
+    },
+    "typical_days_pam_code": {
+      "artifact": "archive/water-carbon-pipeline/typical_days.py",
+      "sha256": "d842fc3946c6e35d76378a560dc74834e58c7a3d209fd1dae6f6af16d2e01c08"
+    },
+    "garver_td48_mapping": {
+      "artifact": "experiments/2026-10-17-garver6-i25-h70/results/physical/TD48/representative_mapping.json",
+      "sha256": "1168e3801e996bb5b8d005363f6ebc6003cce39fd979b351a65b7a6ae3585158"
+    },
+    "hrp38_td48_600_mapping": {
+      "artifact": "experiments/2026-10-28-hrp38-cap600-c8h-four-method-uc/results/TD48/mapping.json",
+      "sha256": "1117777600dbc890a2ce5fd0c0b3a6aecec2d306e4f13148f609b16d95792dbb"
+    },
+    "hrp38_td48_550_650_solver_code": {
+      "artifact": "experiments/2026-11-16-bridge-tste-supplemental-cases/code/td/run_td48.py",
+      "sha256": "58e04650e8dae6ca09522cc8fc2de1661f7e4a84f03b2c1006942cd0e1498e5b"
+    },
+    "garver_ipopt_selection": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/garver/results/static_selection/selection.json",
+      "sha256": "2591c33b26a2afec9f36fa3d0f7f032b71ca4c1117c47563f263e166d7876c39"
+    },
+    "garver_bridge_sparse_planner": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/code/garver/run_garver.py",
+      "sha256": "e75a7f010ae56a76d4cbd60b1f6154bc2980c5c0e80e17c08d257ef7f25e0071"
+    },
+    "garver_replay_day1_solver_log": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/results/garver/results/replay/A/logs/day_001.log",
+      "sha256": "bbc28c1a425e83cf4a6aaebfd153d833dffb5b969dac6c7a3edc919e755650f3"
+    },
+    "hrp38_static_600_replay_day1_solver_log": {
+      "artifact": "experiments/2026-11-26-hrp38-ipopt-static-uc-replay/results/replay/logs/day_001.log",
+      "sha256": "0ef4e6258a22da27675de20a209f2101cb2731a60abc88bbb041043359f5cd79"
+    },
+    "hrp38_static_600_replay_audit": {
+      "artifact": "experiments/2026-11-26-hrp38-ipopt-static-uc-replay/results/review/summary.json",
+      "sha256": "9e6e78add9a426de91c9b4e7ea67f3e0d8d149d29cd802d5924c35fbba921181"
+    },
+    "hrp38_forecast_formula": {
+      "artifact": "experiments/2026-11-05-hrp38-stoch4-slsqp-a025/code/strong_forecast.py",
+      "sha256": "8b5524fc9d92c34e71632123de9e4f69b7bcf347536b0cd833442408686110a9"
+    },
+    "hrp38_forecast_history_binding": {
+      "artifact": "experiments/2026-11-01-hrp38-stoch8-cap600-production/data/2022/history_binding.json",
+      "sha256": "7fb912e4ac900823e193df9779ef2b5d472320dc10de612f99d82805b1cc1488"
+    },
+    "hrp38_forecast_year_binding": {
+      "artifact": "experiments/2026-11-01-hrp38-stoch8-cap600-production/data/2022/prepared/input_binding.json",
+      "sha256": "6d5f09e7a4fc085b3a47bca7f5898a192440dc4a785a9963ab35ac0acf06fba7"
+    },
+    "hrp38_rolling_planning_code": {
+      "artifact": "experiments/2026-11-29-hrp38-2022-aligned-rolling/code/aligned_planner.py",
+      "sha256": "3827f7fa4027d886d53cb5485b5741de1c6be172428cb2f95fbd03de9b1e6f36"
+    },
+    "hrp38_rolling_schedule_code": {
+      "artifact": "experiments/2026-11-16-bridge-tste-supplemental-cases/code/rolling/branch_rules.py",
+      "sha256": "061d5d85c1cf2d0f472ffffedd8314750512a4095f5c912cc596b753c757a212"
+    },
+    "hrp38_rolling_stagnation_rule": {
+      "artifact": "experiments/2026-11-29-hrp38-rolling-stagnation-pilot/code/stall_search.py",
+      "sha256": "9184fbb5a7608b5d6d0ebbf6571dbd7c296ffcacd48b8a7296a93dec9235f923"
+    },
+    "hrp38_rolling_perturbation_rule": {
+      "artifact": "experiments/2026-11-29-hrp38-rolling-start-restart-pilot/code/starts.py",
+      "sha256": "507b2b2c39ae2cb7a6c2900ecbd89fed7944500493192f82994fdb1b9b49d384"
+    },
+    "hrp38_aligned_600_launch": {
+      "artifact": "experiments/2026-11-29-hrp38-2022-aligned-rolling/results/annual/launch.json",
+      "sha256": "98b54d2c190d8a021ac7d40d5cf542af96fb5bea359bc58eabe59bdd31b65c19"
+    },
+    "hrp38_frequency_launch": {
+      "artifact": "experiments/2026-11-29-hrp38-550-650-frequency/results/annual/launch.json",
+      "sha256": "e3224cbc626b7ae0890f14ba4c82ba41c198838621964ba252648bb63a84e0c0"
+    },
+    "hrp38_frequency_annual_comparison": {
+      "artifact": "experiments/2026-11-29-hrp38-550-650-frequency/results/review/comparison_with_d365.json",
+      "sha256": "d0187185c6b4824cf03f3544c7f3df70f0228950c380329221cb13c66d063e5f"
+    },
+    "hrp38_rolling_day1_solver_log": {
+      "artifact": "experiments/2026-11-29-hrp38-2022-aligned-rolling/results/annual/k4_daily/actual_uc/day_001/solver.log",
+      "sha256": "d796e0628b1011055347ee9bc2bc05fc05b5919eb85654a9ddf39c8fa0fcdd3a"
+    },
+    "hrp38_rolling_actual_uc_code": {
+      "artifact": "experiments/2026-11-16-bridge-tste-supplemental-cases/code/rolling/actual_daily_uc.py",
+      "sha256": "76f495bdc69a1676801661b8c82f97ec6400babd9ce46dbcc21b65f4b3935b37"
+    },
+    "hourly_solution_audit_code": {
+      "artifact": "archive/water-carbon-pipeline/hourly_audit.py",
+      "sha256": "d911f4fb182389e29adce1dc30d9832c04376f340d063b89ee321add91c3a56f"
+    },
+    "hrp38_rolling_annual_audit_code": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/code/rolling/review_rolling.py",
+      "sha256": "af0befe8516916bfe9f5a84043ab73910e56817c69509b5eb1c750634ef82a73"
+    },
+    "hrp38_aligned_600_audit_report": {
+      "artifact": "experiments/2026-11-29-hrp38-2022-aligned-rolling/REPORT.md",
+      "sha256": "7e7a38e7c2c9f446151bd9fc8463decf7ee8ee9fe05326c5759d2917533e335d"
+    },
+    "hrp38_frequency_report": {
+      "artifact": "experiments/2026-11-29-hrp38-550-650-frequency/REPORT.md",
+      "sha256": "03905a5bc44272eb28fbd4b4dab20c109ef52c1b596f8f8ff7acd4dd50c22a98"
+    },
+    "hrp38_rolling_dynamic_ipopt_budget": {
+      "artifact": "experiments/2026-11-29-hrp38-rolling-start-restart-pilot/code/engine.py",
+      "sha256": "a7f1986965b25db887faf27702fa0a7169ddd34d5b293146687114737a261c35"
+    },
+    "garver_physical_solver_options_code": {
+      "artifact": "archive/water-carbon-pipeline/physical_server.py",
+      "sha256": "4f320a99eaeb58ff4e12637e8be2bd536ab8492d568db4f9ed167b50746ac064"
+    },
+    "daily_uc_replay_options_code": {
+      "artifact": "archive/water-carbon-pipeline/replay.py",
+      "sha256": "0446046ab1e1c5e1198c6256e7127f56ba54e0e357486f91d9fea122d213c106"
+    },
+    "garver_revised_problem": {
+      "artifact": "archive/water-carbon-pipeline/revised_problem.py",
+      "sha256": "afdf47a9fe4b870e03a544e91904604195bce58369c92edb07c3e9cc570d03dc"
+    },
+    "garver_case_protocol": {
+      "artifact": "experiments/2026-10-17-garver6-i25-h70/plan.md",
+      "sha256": "293c808e7e0e1eb8930e77490508c92ac8eb81bc363addccffd1e19c78e3e58f"
+    },
+    "hrp38_planner_action_audit": {
+      "artifact": "archive/water-carbon-pipeline/cases/hrp38_problem.py",
+      "sha256": "0fb1c1067b20a2bf4f827dc5f6abbc8d07ef4e87c11e13943fb511cd22a24915"
+    },
+    "hrp38_issued_action_audit": {
+      "artifact": "experiments/2026-10-22-hrp38-point-identity-recovery/code/rolling_monitored/driver.py",
+      "sha256": "7a779ac9d62039d435e33e5da64e284305cfd6075d40bf9e28c968f7f8e766fd"
+    },
+    "hrp38_static_replay_extension_code": {
+      "artifact": "experiments/2026-11-26-bridge-ipopt-2022-refresh/code/static/replay.py",
+      "sha256": "0fe464007d766415bbc8b35400eddbe0b0f5610ec15ff5f8ea3f5b94a738bf7f"
+    }
+  }
+}

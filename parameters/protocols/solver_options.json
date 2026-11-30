@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "static_ipopt": {
+    "solver": "IPOPT",
+    "version": "3.14.20",
+    "linear_system_solver": "MUMPS",
+    "derivatives": "Analytical sparse Jacobian and exact sparse Lagrangian Hessian.",
+    "options": {
+      "print_level": 0,
+      "sb": "yes",
+      "option_file_name": "",
+      "linear_solver": "mumps",
+      "nlp_scaling_method": "none",
+      "mu_strategy": "adaptive",
+      "bound_relax_factor": 0.0,
+      "bound_push": 1e-09,
+      "bound_frac": 1e-09,
+      "slack_bound_push": 1e-09,
+      "slack_bound_frac": 1e-09,
+      "tol": 1e-10,
+      "constr_viol_tol": 1e-09,
+      "acceptable_iter": 0,
+      "max_iter": 100000,
+      "max_wall_time": 600.0
+    },
+    "context_overrides": "For each Garver start, replace max_wall_time with its recorded time limit. Use the base settings for the HRP38 structured and FCNN static cases.",
+    "runtime_hrp38_static": {
+      "python": "3.11.9",
+      "numpy": "2.3.5",
+      "scipy": "1.16.3",
+      "torch": "2.9.1+cpu",
+      "torch_threads": 1
+    },
+    "sources": [
+      "hrp38_static_600_ipopt_run",
+      "garver_a_ipopt_run",
+      "garver_b_ipopt_run",
+      "garver_c_ipopt_run"
+    ]
+  },
+  "rolling_ipopt": {
+    "solver": "IPOPT",
+    "version": "3.14.20",
+    "linear_system_solver": "MUMPS",
+    "base_options": "static_ipopt.options",
+    "mu_strategy_overrides": [
+      {
+        "condition": "One day remains to be planned.",
+        "mu_strategy": "monotone"
+      },
+      {
+        "condition": "Deterministic planning on day 335 or later.",
+        "mu_strategy": "monotone"
+      },
+      {
+        "condition": "Time-limited feasibility restoration if no original-audit start is found and the initial barrier setting is adaptive.",
+        "mu_strategy": "monotone"
+      },
+      {
+        "condition": "Time-limited feasibility restoration if no original-audit start is found and the initial barrier setting is monotone.",
+        "mu_init": 0.0001
+      }
+    ],
+    "max_wall_time": "Available balance of the applicable cumulative wall-clock time budget at the start of each native IPOPT call.",
+    "sources": [
+      "hrp38_aligned_rolling_day1_contract",
+      "hrp38_aligned_k4_day365_contract",
+      "hrp38_aligned_det_day335_contract",
+      "hrp38_rolling_dynamic_ipopt_budget"
+    ]
+  },
+  "garver_joint_and_typical_day_milp": {
+    "solver": "Gurobi",
+    "verified_version": "11.0.3",
+    "verified_build": "v11.0.3rc0",
+    "options": {
+      "OutputFlag": 1,
+      "LogToConsole": 0,
+      "Threads": 4,
+      "Seed": 42,
+      "MIPGap": 0.001,
+      "SoftMemLimit": 80.0
+    },
+    "time_limit": "Each optimizer submission uses its recorded remaining seconds after preparation and export reservations.",
+    "sources": [
+      "garver_physical_solver_options_code",
+      "garver_r90_solver_log",
+      "garver_td12_solver_log",
+      "garver_td24_solver_log",
+      "garver_td48_solver_log"
+    ]
+  },
+  "hrp38_typical_day_milp": {
+    "solver": "Gurobi",
+    "verified_version_at_600_mt": "11.0.3",
+    "verified_build_at_600_mt": "v11.0.3rc0",
+    "options": {
+      "Threads": 4,
+      "Seed": 42,
+      "MIPGap": 0.0001,
+      "SoftMemLimit": 80.0
+    },
+    "time_limit": "The registered planning budget includes preparation and finishing. The optimizer receives the recorded remaining limit.",
+    "sources": [
+      "hrp38_td48_600_solver_log",
+      "hrp38_td24_600_solver_log",
+      "hrp38_td12_600_solver_log",
+      "hrp38_td48_550_planning_receipt",
+      "hrp38_td48_650_planning_receipt"
+    ]
+  },
+  "daily_unit_commitment": {
+    "solver": "Gurobi",
+    "verified_version": "11.0.3",
+    "verified_build": "v11.0.3rc0",
+    "options": {
+      "Threads": 1,
+      "Seed": 42,
+      "TimeLimit": 20.0,
+      "MIPGap": 0.001
+    },
+    "acceptance_max_gap_fraction": 0.005,
+    "sources": [
+      "hrp38_rolling_actual_uc_code",
+      "hrp38_rolling_day1_solver_log",
+      "daily_uc_replay_options_code",
+      "hrp38_static_600_replay_day1_solver_log",
+      "garver_replay_day1_solver_log"
+    ]
+  },
+  "verified_solver_host_from_native_logs": {
+    "processor": "Intel Core i9-11900K @ 3.50 GHz",
+    "physical_cores": 8,
+    "logical_processors": 16,
+    "platform": "Windows 10, win64, build 19045.2",
+    "source": "hrp38_rolling_day1_solver_log"
+  }
+}
